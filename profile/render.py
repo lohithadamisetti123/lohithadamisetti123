@@ -447,23 +447,35 @@ RINGS = [
 
 
 def stack():
-    W, H = 1280, 600
+    W, H = 1280, 720
     total = sum(len(r[1]) for r in RINGS)
     body = card(W, H, "Tech Stack", f"{total} TOOLS · ALWAYS SPINNING")
     defs = "<defs>"
     for slug in {s for _, items, _ in RINGS for s in items}:
-        defs += f'<g id="i-{slug}"><circle r="27" fill="{BG2}" stroke="{LINE}" stroke-width="1.5"/><circle r="27" fill="url(#gl)" opacity=".5"/>{icon(slug, -14, -14, 28)}</g>'
-    defs += (f'<radialGradient id="gl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+        ic = ICONS[slug]
+        col = "#" + ic["hex"]
+        if _lum(col) > .62:  # very light brand colours would vanish on a light ball
+            col = shade(col, .62)
+        defs += (f'<g id="i-{slug}"><ellipse cy="36" rx="24" ry="5" fill="#000" opacity=".45"/>'
+                 f'<circle r="32" fill="url(#ball)"/>'
+                 f'<g transform="translate(-16 -16) scale({32 / 24:.4f})"><path d="{ic["d"]}" fill="{col}"/></g>'
+                 f'<circle r="32" fill="url(#rim)"/>'
+                 f'<ellipse cx="-11" cy="-16" rx="13" ry="7" fill="#fff" opacity=".75" transform="rotate(-30 -11 -16)"/>'
+                 f'<circle cx="12" cy="-20" r="2.2" fill="#fff" opacity=".8"/></g>')
+    defs += (f'<radialGradient id="ball" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/>'
+             f'<stop offset=".55" stop-color="#F4EFE6"/><stop offset=".85" stop-color="#D9D1C4"/><stop offset="1" stop-color="#B7AD9E"/></radialGradient>'
+             f'<radialGradient id="rim" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#000" stop-opacity="0"/>'
+             f'<stop offset="1" stop-color="#5A5145" stop-opacity=".35"/></radialGradient>'
              '</defs>')
-    cx, RX, RY = 640, 540, 30
+    cx, RX, RY = 640, 520, 38
     S = 36
     back, front, mid = "", "", ""
     for ri, (label, items, dirn) in enumerate(RINGS):
-        cy = 165 + ri * 150
+        cy = 200 + ri * 185
         dur = 30 + ri * 6
         mid += (f'<ellipse cx="{cx}" cy="{cy}" rx="{RX}" ry="{RY}" stroke="{[TANG, BUTTER, SAGE][ri]}" stroke-opacity=".35" stroke-dasharray="3 6"/>'
-                f'<rect x="{cx - tw("mo", label, 12, 1.4) / 2 - 16:.0f}" y="{cy - 14}" width="{tw("mo", label, 12, 1.4) + 32:.0f}" height="28" rx="14" fill="{BG}" stroke="{[TANG, BUTTER, SAGE][ri]}" stroke-opacity=".6"/>'
-                f'<text x="{cx}" y="{cy + 4.5}" text-anchor="middle" class="m" font-size="12" letter-spacing="1.4" fill="{[TANG, BUTTER, SAGE][ri]}">{esc(label)}</text>')
+                f'<ellipse cx="{cx}" cy="{cy + 2}" rx="90" ry="10" fill="{[TANG, BUTTER, SAGE][ri]}" opacity=".18"/>'
+                f'<text x="{cx}" y="{cy - 74}" text-anchor="middle" class="m" font-size="12" letter-spacing="1.6" fill="{[TANG, BUTTER, SAGE][ri]}">{esc(label)}</text>')
         n = len(items)
         for k, slug in enumerate(items):
             tv, sv, ov = [], [], []
@@ -472,16 +484,16 @@ def stack():
                 x, y = cx + RX * math.sin(a), cy + RY * math.cos(a)
                 dpt = (math.cos(a) + 1) / 2
                 tv.append(f"{x:.1f} {y:.1f}")
-                sv.append(f"{.55 + .55 * dpt:.3f}")
-                ov.append(f"{.25 + .75 * dpt:.2f}")
+                sv.append(f"{.62 + .5 * dpt:.3f}")
+                ov.append(f"{.6 + .4 * dpt:.2f}")
             node = (f'<g><animateTransform attributeName="transform" type="translate" values="{";".join(tv)}" dur="{dur}s" repeatCount="indefinite"/>'
                     f'<g><animateTransform attributeName="transform" type="scale" values="{";".join(sv)}" dur="{dur}s" repeatCount="indefinite"/>'
                     f'<animate attributeName="opacity" values="{";".join(ov)}" dur="{dur}s" repeatCount="indefinite"/>'
                     f'<use href="#i-{slug}" xlink:href="#i-{slug}"/></g></g>')
             back += f'<g clip-path="url(#cb{ri})">{node}</g>'
             front += f'<g clip-path="url(#cf{ri})">{node}</g>'
-        defs = defs.replace("</defs>", f'<clipPath id="cb{ri}"><rect x="0" y="{cy - 90}" width="{W}" height="90"/></clipPath>'
-                                       f'<clipPath id="cf{ri}"><rect x="0" y="{cy}" width="{W}" height="90"/></clipPath></defs>')
+        defs = defs.replace("</defs>", f'<clipPath id="cb{ri}"><rect x="0" y="{cy - 110}" width="{W}" height="110"/></clipPath>'
+                                       f'<clipPath id="cf{ri}"><rect x="0" y="{cy}" width="{W}" height="110"/></clipPath></defs>')
     body += defs + f'<g class="fade" style="animation-delay:.2s">{back}{mid}{front}</g>'
     doc("03-stack.svg", W, H, body, "", fonts=("b7", "mo"))
 
